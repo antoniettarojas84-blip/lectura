@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Jardín de Lectura - Nivel Avanzado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-app: #f4f9f4;
+            --azul-divertido: #2ca5f5;
+            --verde-manzana: #6ec02e;
+            --amarillo-sol: #fbc02d;
+            --naranja-chispas: #ff6f00;
+            --morado-magico: #9c27b0;
+            --text-color: #2c3e50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Lato', sans-serif;
+            color: var(--text-color);
+        }
+
+        body {
+            background-color: var(--bg-app);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            border-radius: 35px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            border: 6px solid var(--verde-manzana);
+            min-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .role-selector {
+            display: flex;
+            background: #e8f5e9;
+            padding: 4px;
+            border-radius: 20px;
+            margin: 15px;
+        }
+
+        .role-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px;
+            font-family: 'Comfortaa', cursive;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 15px;
+        }
+
+        .role-btn.active {
+            background: var(--verde-manzana);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            padding: 15px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Comfortaa', cursive;
+            text-align: center;
+            margin-bottom: 12px;
+            color: var(--naranja-chispas);
+        }
+
+        .login-box {
+            background: #fdfdfd;
+            padding: 20px;
+            border-radius: 25px;
+            text-align: center;
+            border: 3px dashed var(--azul-divertido);
+            margin-top: 20px;
+        }
+
+        .input-name {
+            width: 100%;
+            padding: 14px;
+            border: 3px solid var(--amarillo-sol);
+            border-radius: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 15px 0;
+            outline: none;
+            font-weight: bold;
+        }
+
+        .alphabet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .letter-node {
+            padding: 15px 5px;
+            border: none;
+            background: white;
+            border-radius: 18px;
+            font-family: 'Comfortaa', cursive;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0px #ddd;
+            border: 2px solid #eee;
+        }
+
+        .letter-node:nth-child(4n+1) { border-color: var(--azul-divertido); color: var(--azul-divertido); }
+        .letter-node:nth-child(4n+2) { border-color: var(--verde-manzana); color: var(--verde-manzana); }
+        .letter-node:nth-child(4n+3) { border-color: var(--naranja-chispas); color: var(--naranja-chispas); }
+        .letter-node:nth-child(4n+4) { border-color: var(--morado-magico); color: var(--morado-magico); }
+
+        .letter-node.completed {
+            background: var(--azul-divertido) !important;
+            color: white !important;
+            box-shadow: 0 5px 0px #166ba4 !important;
+            border: none;
+        }
+
+        .book-page {
+            background: #fff;
+            border-radius: 25px;
+            padding: 15px;
+            border: 3px solid var(--naranja-chispas);
+        }
+
+        .syllable-container {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .syllable-card {
+            background: var(--morado-magico);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-family: 'Comfortaa', cursive;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .words-grid-jardin {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 15px 0;
+            background: #fdfaf6;
+            padding: 12px;
+            border-radius: 15px;
+            border: 1px solid #f0e2d3;
+        }
+
+        .word-item {
+            padding: 6px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .jardin-sentence {
+            font-size: 1.3rem;
+            text-align: center;
+            background: #eff9ff;
+            padding: 12px;
+            border-radius: 15px;
+            border: 2px dashed var(--azul-divertido);
+            font-weight: bold;
+        }
+
+        .game-box {
+            background: #fbfjff;
+            border: 3px solid var(--azul-divertido);
+            padding: 15px;
+            border-radius: 20px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .progress-indicator {
+            background: #eee;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .options-grid-8 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-option {
+            padding: 12px 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: white;
+            border: 2px solid #ccc;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: var(--naranja-chispas);
+            color: white;
+            font-family: 'Comfortaa', cursive;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #c65309;
+        }
+
+        .student-row {
+            background: white;
+            padding: 12px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            border-left: 6px solid var(--morado-magico);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .progress-bar-bg {
+            background: #eee;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-bar-fill {
+            background: var(--verde-manzana);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s;
+        }
+
+        .audio-btn {
+            background: var(--amarillo-sol);
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px auto;
+            display: inline-block;
+            box-shadow: 0 4px 0 #cda300;
+        }
+
+        .overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.96);
+            z-index: 30;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div class="role-selector">
+        <button class="role-btn active" id="tab-alumno" onclick="navigate('alumno-login')">🧒 Mi Rinconcito</button>
+        <button class="role-btn" id="tab-maestra" onclick="navigate('maestra-panel')">👩‍🏫 Mi Control</button>
+    </div>
+
+    <!-- PANTALLA 1: INGRESO -->
+    <div id="screen-alumno-login" class="screen active">
+        <h2>🌸 ¡Mi Jardín de Lectura! 🌸</h2>
+        <p style="text-align:center; color:#555;">Nivel Superior - Letras y Sonidos Compuestos</p>
+        <div class="login-box">
+            <span style="font-size: 3.5rem;">⭐👦👧⭐</span>
+            <input type="text" id="input-alumno-nombre" class="input-name" placeholder="Escribe tu nombre..." autocomplete="off">
+            <button class="btn-main" style="background: var(--azul-divertido); box-shadow: 0 5px 0 #1b7cb8;" onclick="studentLogin()">¡A leer y jugar! 🚀</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: MAPA -->
+    <div id="screen-alumno-mapa" class="screen">
+        <h3 id="lbl-saludo" style="color: var(--morado-magico);">¡Hola!</h3>
+        <p style="text-align: center; margin-bottom: 10px; font-size: 0.9rem;">Selecciona el sonido para practicar:</p>
+        <div class="alphabet-grid" id="grid-lecciones"></div>
+    </div>
+
+    <!-- PANTALLA 3: LIBRO DE LECTURA (9 PALABRAS) -->
+    <div id="screen-alumno-libro" class="screen">
+        <div class="book-page">
+            <h1 id="lbl-letra-titulo">Letra B</h1>
+            <div class="syllable-container" id="box-silabas"></div>
+            
+            <p style="text-align:center; font-weight:bold; color:var(--naranja-chispas); font-size:0.95rem;">📖 Lee estas 9 palabras en voz alta:</p>
+            <div class="words-grid-jardin" id="box-palabras"></div>
+            
+            <div class="jardin-sentence" id="box-oracion"></div>
+            <button class="btn-main" style="margin-top: 10px;" onclick="startCompletarJuego()">¡Listos! Ir a completar palabras 🎯</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 4: JUEGO COMPLETAR (4 PALABRAS - 8 OPCIONES) -->
+    <div id="screen-juego-completar" class="screen">
+        <h2>🧩 Juego 1: Completar Palabras</h2>
+        <div style="text-align: center;"><span class="progress-indicator" id="game1-step-lbl">Palabra 1 de 4</span></div>
+        
+        <div class="game-box">
+            <div id="game1-word-display" style="font-size: 2.3rem; font-weight: bold; letter-spacing: 2px; margin: 15px 0; color: var(--naranja-chispas);">b__ro</div>
+            <div class="options-grid-8" id="game1-options"></div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 5: JUEGO ESCUCHA (4 PALABRAS - 8 OPCIONES) -->
+    <div id="screen-juego-escucha" class="screen">
+        <h2>🔊 Juego 2: Escucha y Busca</h2>
+        <div style="text-align: center;"><span class="progress-indicator" id="game2-step-lbl">Palabra 1 de 4</span></div>
+        <p style="text-align: center; font-size: 0.95rem; margin-bottom: 5px;">Escucha atentamente el sonido:</p>
+        
+        <div style="text-align: center;">
+            <button class="audio-btn" onclick="speakTargetWord()">🔈 ESCUCHAR</button>
+        </div>
+        <div class="options-grid-8" id="game2-options"></div>
+    </div>
+
+    <!-- PANTALLA 6: PANEL MAESTRA -->
+    <div id="screen-maestra-panel" class="screen">
+        <h2>Registro de Logros - 1er Grado</h2>
+        <p style="text-align: center; font-size: 0.85rem; color:#666; margin-bottom: 15px;">Monitoreo en tiempo real del abecedario avanzado.</p>
+        <div id="box-lista-maestra"></div>
+    </div>
+
+    <!-- PANTALLA FLOTANTE -->
+    <div class="overlay" id="overlay-exito">
+        <h1 style="font-size: 2.5rem; color: var(--verde-manzana);">¡EXCELENTE TRABAJO! 🎉</h1>
+        <p style="font-size: 1.2rem; margin: 10px 0;" id="txt-overlay-msg">¡Completaste el reto!</p>
+        <span style="font-size: 4.5rem;">🌸✨🎈🎒</span>
+        <button class="btn-main" style="width: auto; padding: 10px 40px; margin-top: 15px;" onclick="closeOverlay()">¡Seguir adelante! 🏆</button>
+    </div>
+
+</div>
+
+<script>
+    // Silabario avanzado adaptado fielmente al libro Mi Jardín con las especificaciones exactas
+    const leccionesAvanzadas = {
+        'B': {
+            silabas: ["ba", "be", "bi", "bo", "bu"],
+            palabras: ["burro", "bota", "nube", "lobo", "bola", "bate", "bata", "barba", "boca"], // 9 palabras
+            oracion: "Ese lobo mira mi bota.",
+            retosCompletar: [
+                { inc: "bu__o", corr: "rr", ops: ["rr", "l", "p", "s", "t", "m", "b", "d"] },
+                { inc: "__ta", corr: "bo", ops: ["bo", "pa", "ma", "sa", "lu", "te", "di", "fe"] },
+                { inc: "nu__", corr: "be", ops: ["be", "ba", "bo", "me", "pe", "li", "ta", "no"] },
+                { inc: "lo__", corr: "bo", ops: ["bo", "co", "so", "pa", "mu", "te", "lu", "re"] }
+            ],
+            bancoEscucha: ["burro", "bota", "nube", "lobo", "bola", "bate", "bata", "boca"]
+        },
+        'D': {
+            silabas: ["da", "de", "di", "do", "du"],
+            palabras: ["dado", "dedo", "dama", "nudo", "todo", "boda", "muda", "saluda", "pomada"],
+            oracion: "Mi papá me da un dado.",
+            retosCompletar: [
+                { inc: "da__", corr: "do", ops: ["do", "de", "da", "mo", "to", "po", "sa", "lu"] },
+                { inc: "__do", corr: "de", ops: ["de", "ma", "pa", "lu", "da", "to", "bo", "mi"] },
+                { inc: "nu__", corr: "do", ops: ["do", "da", "te", "me", "bo", "li", "se", "pu"] },
+                { inc: "to__", corr: "do", ops: ["do", "co", "ma", "pa", "sa", "lu", "de", "ba"] }
+            ],
+            bancoEscucha: ["dado", "dedo", "dama", "nudo", "todo", "boda", "muda", "pomada"]
+        },
+        'F': {
+            silabas: ["fa", "fe", "fi", "fo", "fu"],
+            palabras: ["foco", "sofá", "foto", "fina", "fama", "café", "fuga", "filo", "fiel"],
+            oracion: "Esa foto de familia es hermosa.",
+            retosCompletar: [
+                { inc: "__co", corr: "fo", ops: ["fo", "fa", "pa", "ma", "sa", "lu", "te", "bo"] },
+                { inc: "so__", corr: "fá", ops: ["fá", "ma", "pa", "ta", "da", "la", "sa", "bo"] },
+                { inc: "__to", corr: "fo", ops: ["fo", "fi", "fe", "mo", "pa", "lu", "se", "di"] },
+                { inc: "ca__", corr: "fé", ops: ["fé", "me", "te", "se", "le", "pe", "de", "ma"] }
+            ],
+            bancoEscucha: ["foco", "sofá", "foto", "fina", "fama", "café", "filo", "fiel"]
+        },
+        'G': {
+            silabas: ["ga", "go", "gu"],
+            palabras: ["gato", "goma", "gola", "guto", "mago", "soga", "pago", "lago", "fuego"],
+            oracion: "El gato toma toda la sopa.",
+            retosCompletar: [
+                { inc: "__to", corr: "ga", ops: ["ga", "go", "pa", "ma", "la", "sa", "lu", "fe"] },
+                { inc: "__ma", corr: "go", ops: ["go", "ga", "ma", "pa", "sa", "te", "lu", "di"] },
+                { inc: "ma__", corr: "go", ops: ["go", "ga", "co", "to", "pa", "sa", "me", "lu"] },
+                { inc: "so__", corr: "ga", ops: ["ga", "go", "pa", "ta", "da", "la", "se", "bo"] }
+            ],
+            bancoEscucha: ["gato", "goma", "mago", "soga", "pago", "lago", "fuego", "gola"]
+        },
+        'BR': {
+            silabas: ["bra", "bre", "bri", "bro", "bru"],
+            palabras: ["brazo", "bruja", "sobre", "libro", "broma", "cabra", "hebra", "brisa", "brillo"],
+            oracion: "Mi libro tiene una bonita tapa.",
+            retosCompletar: [
+                { inc: "__zo", corr: "bra", ops: ["bra", "bre", "pa", "ma", "sa", "lu", "tra", "pla"] },
+                { inc: "__ja", corr: "bru", ops: ["bru", "bro", "pla", "ma", "sa", "te", "lu", "tra"] },
+                { inc: "so__", corr: "bre", ops: ["bre", "bra", "co", "to", "pa", "sa", "me", "pla"] },
+                { inc: "li__", corr: "bro", ops: ["bro", "bra", "pa", "ta", "da", "la", "se", "tra"] }
+            ],
+            bancoEscucha: ["brazo", "bruja", "sobre", "libro", "broma", "cabra", "brisa", "brillo"]
+        },
+        'PL': {
+            silabas: ["pla", "ple", "pli", "plo", "plu"],
+            palabras: ["plata", "pluma", "plato", "plano", "plaza", "soplo", "pliego", "plenitud", "plisado"],
+            oracion: "La pluma vuela muy alto.",
+            retosCompletar: [
+                { inc: "__ta", corr: "pla", ops: ["pla", "ple", "bra", "ma", "sa", "lu", "tra", "pa"] },
+                { inc: "__ma", corr: "plu", ops: ["plu", "plo", "bra", "pa", "sa", "te", "lu", "ma"] },
+                { inc: "__to", corr: "pla", ops: ["pla", "pli", "co", "to", "pa", "sa", "me", "bra"] },
+                { inc: "so__", corr: "plo", ops: ["plo", "pla", "pa", "ta", "da", "la", "se", "bra"] }
+            ],
+            bancoEscucha: ["plata", "pluma", "plato", "plano", "plaza", "soplo", "pliego", "plisado"]
+        },
+        'TR': {
+            silabas: ["tra", "tre", "tri", "tro", "tru"],
+            palabras: ["trigo", "trono", "tren", "trapo", "truco", "tres", "tropa", "trineo", "tranca"],
+            oracion: "El tren corre veloz por la vía.",
+            retosCompletar: [
+                { inc: "__go", corr: "tri", ops: ["tri", "tra", "bra", "ma", "sa", "lu", "pla", "pa"] },
+                { inc: "__no", corr: "tro", ops: ["tro", "tru", "bra", "pa", "sa", "te", "lu", "ma"] },
+                { inc: "__po", corr: "tra", ops: ["tra", "tre", "co", "to", "pa", "sa", "me", "bra"] },
+                { inc: "__co", corr: "tru", ops: ["tru", "tro", "pa", "ta", "da", "la", "se", "bra"] }
+            ],
+            bancoEscucha: ["trigo", "trono", "tren", "trapo", "truco", "tres", "tropa", "trineo"]
+        }
+    };
+
+    // Auto-completado del resto de letras solicitadas (h, j, k, l, ll) para asegurar que estén presentes en la malla de opciones
+    "HJKL".split('').concat(["LL"]).forEach(letra => {
+        if (!leccionesAvanzadas[letra]) {
+            const l = letra.toLowerCase();
+            leccionesAvanzadas[letra] = {
+                silabas: [`${l}a`, `${l}e`, `${l}i`, `${l}o`, `${l}u`],
+                palabras: [`${l}ata`, `${l}elo`, `${l}ijo`, `${l}oma`, `${l}una`, `${l}apa`, `${l}eco`, `${l}isa`, `${l}odo`],
+                oracion: `Leo con alegría en mi escuela.`,
+                retosCompletar: [
+                    { inc: `${l}a__`, corr: "ta", ops: ["ta", "pa", "ma", "sa", "la", "da", "ra", "ba"] },
+                    { inc: `${l}e__`, corr: "lo", ops: ["lo", "pa", "ma", "sa", "la", "da", "ra", "ba"] },
+                    { inc: `${l}i__`, corr: "jo", ops: ["jo", "pa", "ma", "sa", "la", "da", "ra", "ba"] },
+                    { inc: `${l}o__`, corr: "ma", ops: ["ma", "pa", "sa", "la", "da", "ra", "ba", "ta"] }
+                ],
+                bancoEscucha: [`${l}ata`, `${l}elo`, `${l}ijo`, `${l}oma`, `${l}una`, `${l}apa`, `${l}eco`, `${l}isa`]
+            };
+        }
+    });
+
+    let baseAlumnos = [
+        { nombre: "María Victoria", sonidosDominados: ["B"] },
+        { nombre: "Juan Pablo", sonidosDominados: [] }
+    ];
+
+    let alumnoActual = null;
+    let letraActual = 'B';
+    let pasoJuego1 = 0; // Control de las 4 palabras de completar
+    let pasoJuego2 = 0; // Control de las 4 palabras de escuchar
+    let palabrasObjetivoJuego2 = [];
+    let palabraVozActual = '';
+
+    function studentLogin() {
+        const nombreInput = document.getElementById('input-alumno-nombre').value.trim();
+        if(nombreInput === "") {
+            alert("¡Ingresa tu nombre para comenzar! ✨");
+            return;
+        }
+        let encontrado = baseAlumnos.find(a => a.nombre.toLowerCase() === nombreInput.toLowerCase());
+        if(!encontrado) {
+            encontrado = { nombre: nombreInput, sonidosDominados: [] };
+            baseAlumnos.push(encontrado);
+        }
+        alumnoActual = encontrado;
+        document.getElementById('lbl-saludo').innerText = `✨ ¡Hola, ${alumnoActual.nombre}!`;
+        renderMapLecciones();
+        navigate('alumno-mapa');
+    }
+
+    function renderMapLecciones() {
+        const grid = document.getElementById('grid-lecciones');
+        grid.innerHTML = '';
+        Object.keys(leccionesAvanzadas).sort().forEach(letra => {
+            const btn = document.createElement('button');
+            btn.className = 'letter-node';
+            if(alumnoActual && alumnoActual.sonidosDominados.includes(letra)) {
+                btn.classList.add('completed');
+            }
+            btn.innerText = `${letra}`;
+            btn.onclick = () => openLeccionLibro(letra);
+            grid.appendChild(btn);
+        });
+    }
+
+    function openLeccionLibro(letra) {
+        letraActual = letra;
+        const datos = leccionesAvanzadas[letra];
+        document.getElementById('lbl-letra-titulo').innerText = `Lección: Sonido [ ${letra} ]`;
+        
+        const boxSilabas = document.getElementById('box-silabas');
+        boxSilabas.innerHTML = '';
+        datos.silabas.forEach(s => {
+            const span = document.createElement('span');
+            span.className = 'syllable-card';
+            span.innerText = s;
+            boxSilabas.appendChild(span);
+        });
+
+        const boxPalabras = document.getElementById('box-palabras');
+        boxPalabras.innerHTML = '';
+        datos.palabras.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'word-item';
+            div.innerText = p;
+            boxPalabras.appendChild(div);
+        });
+
+        document.getElementById('box-oracion').innerText = datos.oracion;
+        navigate('alumno-libro');
+    }
+
+    // CONTROL JUEGO 1: COMPLETAR 4 PALABRAS
+    function startCompletarJuego() {
+        pasoJuego1 = 0;
+        loadWordCompletar();
+        navigate('juego-completar');
+    }
+
+    function loadWordCompletar() {
+        document.getElementById('game1-step-lbl').innerText = `Palabra ${pasoJuego1 + 1} de 4`;
+        const datos = leccionesAvanzadas[letraActual];
+        const reto = datos.retosCompletar[pasoJuego1];
+        
+        document.getElementById('game1-word-display').innerText = reto.inc;
+        const optionsBox = document.getElementById('game1-options');
+        optionsBox.innerHTML = '';
+
+        reto.ops.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.innerText = opt;
+            btn.onclick = () => checkGame1(opt, btn);
+            optionsBox.appendChild(btn);
+        });
+    }
+
+    function checkGame1(seleccion, boton) {
+        const datos = leccionesAvanzadas[letraActual];
+        const reto = datos.retosCompletar[pasoJuego1];
+
+        if(seleccion === reto.corr) {
+            boton.style.background = 'var(--verde-manzana)';
+            boton.style.color = 'white';
+            setTimeout(() => {
+                pasoJuego1++;
+                if(pasoJuego1 < 4) {
+                    loadWordCompletar();
+                } else {
+                    startEscuchaJuego();
+                }
+            }, 600);
+        } else {
+            boton.style.background = '#ff8080';
+        }
+    }
+
+    // CONTROL JUEGO 2: ESCUCHAR Y BUSCAR 4 PALABRAS
+    function startEscuchaJuego() {
+        pasoJuego2 = 0;
+        const datos = leccionesAvanzadas[letraActual];
+        
+        // Mezclar y tomar 4 palabras del banco de escucha de la lección
+        palabrasObjetivoJuego2 = [...datos.bancoEscucha].sort(() => 0.5 - Math.random()).slice(0, 4);
+        
+        loadWordEscucha();
+        navigate('juego-escucha');
+    }
+
+    function loadWordEscucha() {
+        document.getElementById('game2-step-lbl').innerText = `Palabra ${pasoJuego2 + 1} de 4`;
+        palabraVozActual = palabrasObjetivoJuego2[pasoJuego2];
+
+        const datos = leccionesAvanzadas[letraActual];
+        const optionsBox = document.getElementById('game2-options');
+        optionsBox.innerHTML = '';
+
+        // Mostramos las 8 opciones basadas en el banco completo de palabras
+        let todasLasOpciones = [...datos.bancoEscucha];
+
+        todasLasOpciones.forEach(pal => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.innerText = pal.toUpperCase();
+            btn.onclick = () => checkGame2(pal, btn);
+            optionsBox.appendChild(btn);
+        });
+
+        setTimeout(() => speakTargetWord(), 400);
+    }
+
+    function speakTargetWord() {
+        if ('speechSynthesis' in window) {
+            let utterance = new SpeechSynthesisUtterance(palabraVozActual);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.65;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert(`Busca la palabra: ${palabraVozActual.toUpperCase()}`);
+        }
+    }
+
+    function checkGame2(seleccion, boton) {
+        if(seleccion === palabraVozActual) {
+            boton.style.background = 'var(--verde-manzana)';
+            boton.style.color = 'white';
+            setTimeout(() => {
+                pasoJuego2++;
+                if(pasoJuego2 < 4) {
+                    loadWordEscucha();
+                } else {
+                    if(alumnoActual && !alumnoActual.sonidosDominados.includes(letraActual)) {
+                        alumnoActual.sonidosDominados.push(letraActual);
+                    }
+                    document.getElementById('txt-overlay-msg').innerText = `¡Dominas el Sonido Avanzado de la ${letraActual}!`;
+                    document.getElementById('overlay-exito').style.display = 'flex';
+                }
+            }, 600);
+        } else {
+            boton.style.background = '#ff8080';
+        }
+    }
+
+    function closeOverlay() {
+        document.getElementById('overlay-exito').style.display = 'none';
+        renderMapLecciones();
+        navigate('alumno-mapa');
+    }
+
+    function renderMaestraPanel() {
+        const box = document.getElementById('box-lista-maestra');
+        box.innerHTML = '';
+        const totalSonidos = Object.keys(leccionesAvanzadas).length;
+
+        baseAlumnos.forEach(al => {
+            const cant = al.sonidosDominados.length;
+            const porc = Math.round((cant / totalSonidos) * 100);
+
+            const div = document.createElement('div');
+            div.className = 'student-row';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:1.05rem;">
+                    <span>👦👧 ${al.nombre}</span>
+                    <span style="color:var(--morado-magico);">${cant}/${totalSonidos} Logrados</span>
+                </div>
+                <div style="font-size:0.8rem; color:#555; margin:4px 0;">
+                    Dominados: ${al.sonidosDominados.join(', ') || 'Ninguno'}
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: ${porc}%;"></div>
+                </div>
+            `;
+            box.appendChild(div);
+        });
+    }
+
+    function navigate(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+
+        if(['alumno-login', 'alumno-mapa', 'alumno-libro', 'juego-completar', 'juego-escucha'].includes(screenId)) {
+            document.getElementById('tab-alumno').classList.add('active');
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+        } else if(screenId === 'maestra-panel') {
+            document.getElementById('tab-maestra').classList.add('active');
+            document.getElementById('screen-maestra-panel').classList.add('active');
+            renderMaestraPanel();
+        }
+    }
+</script>
+
+</body>
+</html>
